@@ -1,1 +1,30 @@
-/docs
+# Dependencies
+node_modules/
+
+# Build
+dist/
+build/
+.next/
+*.tsbuildinfo
+
+# Test coverage
+coverage/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Local documentation
+/docs/
