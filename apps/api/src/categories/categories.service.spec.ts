@@ -5,7 +5,9 @@ import { PrismaService } from '../prisma/prisma.service.js';
 describe('CategoriesService', () => {
   const prisma = {
     category: {
-      findMany: vi.fn()
+      findMany: vi.fn(),
+      findFirst: vi.fn(),
+      create: vi.fn()
     }
   };
 
@@ -35,5 +37,31 @@ describe('CategoriesService', () => {
     const result = await service.findAll();
 
     expect(result).toEqual([]);
+  });
+
+  it('should create a category', async () => {
+    const category = { id: '1', name: 'Supermercado' };
+
+    prisma.category.findFirst.mockResolvedValue(null);
+    prisma.category.create.mockResolvedValue(category);
+
+    const result = await service.create({ name: 'Supermercado' });
+
+    expect(result).toEqual(category);
+    expect(prisma.category.create).toHaveBeenCalledWith({
+      data: { name: 'Supermercado' }
+    });
+  });
+
+  it('should reject duplicate categories', async () => {
+    prisma.category.findFirst.mockResolvedValue({
+      id: '1',
+      name: 'Supermercado'
+    });
+
+    await expect(service.create({ name: 'supermercado' }))
+      .rejects.toThrow('La categoría ya existe.');
+
+    expect(prisma.category.create).not.toHaveBeenCalled();
   });
 });

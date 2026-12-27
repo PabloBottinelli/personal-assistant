@@ -5,6 +5,7 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { CategoriesModule } from '../src/categories/categories.module.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { configureApp } from '../src/configure-app.js';
 
 describe('Categories API', () => {
   let app: INestApplication<App>;
@@ -13,17 +14,21 @@ describe('Categories API', () => {
     if (app) await app.close();
   });
 
+  const prismaMock = {
+    category: {
+      findMany: vi.fn(),
+      findFirst: vi.fn(),
+      create: vi.fn()
+    }
+  };
+
   it('GET /categories should return all categories', async () => {
     const categories = [
       { id: '1', name: 'Alimentación' },
       { id: '2', name: 'Transporte' }
     ];
 
-    const prismaMock = {
-      category: {
-        findMany: vi.fn().mockResolvedValue(categories)
-      }
-    };
+    prismaMock.category.findMany.mockResolvedValue(categories);
 
     const module = await Test.createTestingModule({
       imports: [CategoriesModule]
@@ -33,6 +38,9 @@ describe('Categories API', () => {
       .compile();
 
     app = module.createNestApplication();
+
+    configureApp(app);
+
     await app.init();
 
     const response = await request(app.getHttpServer())
@@ -40,5 +48,27 @@ describe('Categories API', () => {
       .expect(200);
 
     expect(response.body).toEqual(categories);
+  });
+
+  it('POST /categories should create a category', async () => {
+    const category = { id: '1', name: 'Supermercado' };
+
+    prismaMock.category.findFirst.mockResolvedValue(null);
+    prismaMock.category.create.mockResolvedValue(category);
+
+    await request(app.getHttpServer())
+      .post('/categories')
+      .send({ name: 'Supermercado' })
+      .expect(201)
+      .expect(category);
+  });
+
+  it('POST /categories should reject an empty name', async () => {
+    await request(app.getHttpServer())
+      .post('/categories')
+      .send({ name: '   ' })
+      .expect(400);
+
+    expect(prismaMock.category.create).not.toHaveBeenCalled();
   });
 });
