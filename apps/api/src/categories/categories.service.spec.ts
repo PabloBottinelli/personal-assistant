@@ -1,19 +1,19 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CategoriesService } from './categories.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { Prisma } from '../generated/prisma/client.js';
 
 describe('CategoriesService', () => {
   const prisma = {
     category: {
       findMany: vi.fn(),
-      findFirst: vi.fn(),
       create: vi.fn()
     }
   };
 
   const service = new CategoriesService(prisma as unknown as PrismaService);
 
-  afterEach(() => vi.clearAllMocks());
+  beforeEach(() => vi.resetAllMocks());
 
   it('should retrieve categories ordered by name', async () => {
     const categories = [
@@ -42,7 +42,6 @@ describe('CategoriesService', () => {
   it('should create a category', async () => {
     const category = { id: '1', name: 'Supermercado' };
 
-    prisma.category.findFirst.mockResolvedValue(null);
     prisma.category.create.mockResolvedValue(category);
 
     const result = await service.create({ name: 'Supermercado' });
@@ -54,14 +53,14 @@ describe('CategoriesService', () => {
   });
 
   it('should reject duplicate categories', async () => {
-    prisma.category.findFirst.mockResolvedValue({
-      id: '1',
-      name: 'Supermercado'
-    });
+    const error = new Prisma.PrismaClientKnownRequestError(
+      'Unique constraint violation',
+      { code: 'P2002', clientVersion: '7.10.1' }
+    );
+
+    prisma.category.create.mockRejectedValue(error);
 
     await expect(service.create({ name: 'supermercado' }))
       .rejects.toThrow('La categoría ya existe.');
-
-    expect(prisma.category.create).not.toHaveBeenCalled();
-  });
+  });   
 });

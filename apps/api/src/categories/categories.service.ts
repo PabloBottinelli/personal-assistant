@@ -14,12 +14,6 @@ export class CategoriesService {
   }
 
   async create(dto: CreateCategoryDto) {
-    const existing = await this.prisma.category.findFirst({
-      where: { name: { equals: dto.name, mode: 'insensitive' } }
-    });
-
-    if (existing) throw new ConflictException('La categoría ya existe.');
-
     try {
       return await this.prisma.category.create({
         data: { name: dto.name }
