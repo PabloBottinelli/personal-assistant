@@ -12,3 +12,9 @@ model Category {
   name      String   @unique @db.Citext
   createdAt DateTime @default(now())
 }
+
+model Person {
+  id        String @id @default(uuid())
+  name      String   @unique @db.Citext
+  createdAt DateTime @default(now())
+}
