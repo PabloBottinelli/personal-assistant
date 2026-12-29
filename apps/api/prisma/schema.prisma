@@ -14,7 +14,33 @@ model Category {
 }
 
 model Person {
-  id        String @id @default(uuid())
+  id        String   @id @default(uuid())
   name      String   @unique @db.Citext
   createdAt DateTime @default(now())
+}
+
+enum PaymentMethodType {
+  CASH
+  DEBIT
+  TRANSFER
+  CREDIT
+}
+
+model PaymentMethod {
+  id             String            @id @default(uuid())
+  name           String            @unique @db.Citext
+  type           PaymentMethodType
+  billingPeriods BillingPeriod[]
+  createdAt      DateTime          @default(now())
+}
+
+model BillingPeriod {
+  id              String        @id @default(uuid())
+  paymentMethodId String
+  paymentMethod   PaymentMethod @relation(fields: [paymentMethodId], references: [id])
+  closingDate     DateTime      @db.Date
+  dueDate         DateTime      @db.Date
+  createdAt       DateTime      @default(now())
+
+  @@unique([paymentMethodId, closingDate])
 }
