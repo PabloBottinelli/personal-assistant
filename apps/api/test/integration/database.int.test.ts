@@ -5,6 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 import { PeopleService } from '../../src/people/people.service.js';
 import { CategoriesService } from '../../src/categories/categories.service.js';
+import { PaymentMethodsService } from '../../src/payment-methods/payment-methods.service.js';
+import { PaymentMethodType } from '../../src/generated/prisma/enums.js';
 
 const databaseUrl = process.env['DATABASE_URL'];
 
@@ -16,6 +18,7 @@ const prisma = new PrismaService(new ConfigService({ DATABASE_URL: databaseUrl }
 
 const peopleService = new PeopleService(prisma);
 const categoriesService = new CategoriesService(prisma);
+const paymentMethodsService = new PaymentMethodsService(prisma);
 
 beforeAll(async () => {
   await prisma.$connect();
@@ -86,6 +89,42 @@ describe('PostgreSQL integration', () => {
     } finally {
       await prisma.category.delete({
         where: { id: category.id }
+      });
+    }
+  });
+
+  it('should create a payment method and reject case-insensitive duplicates', async () => {
+    const name = `Integration-${randomUUID()}`;
+
+    const paymentMethod = await paymentMethodsService.create({
+      name,
+      type: PaymentMethodType.CREDIT,
+    });
+
+    try {
+      const stored = await prisma.paymentMethod.findUnique({
+        where: { id: paymentMethod.id },
+      });
+
+      expect(stored).not.toBeNull();
+      expect(stored?.name).toBe(name);
+      expect(stored?.type).toBe(PaymentMethodType.CREDIT);
+
+      await expect(
+        paymentMethodsService.create({
+          name: name.toUpperCase(),
+          type: PaymentMethodType.DEBIT,
+        })
+      ).rejects.toBeInstanceOf(ConflictException);
+
+      const count = await prisma.paymentMethod.count({
+        where: { name },
+      });
+
+      expect(count).toBe(1);
+    } finally {
+      await prisma.paymentMethod.delete({
+        where: { id: paymentMethod.id },
       });
     }
   });
