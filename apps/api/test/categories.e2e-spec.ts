@@ -1,12 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Test } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
+import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { App } from 'supertest/types.js';
+import type { App } from 'supertest/types.js';
 import { Prisma } from '../src/generated/prisma/client.js';
 import { CategoriesModule } from '../src/categories/categories.module.js';
-import { PrismaService } from '../src/prisma/prisma.service.js';
-import { configureApp } from '../src/configure-app.js';
+import { createTestApp } from './helpers/create-test-app.js';
 
 describe('Categories API', () => {
   let app: INestApplication<App>;
@@ -20,17 +18,7 @@ describe('Categories API', () => {
 
   beforeEach(async () => {
     vi.resetAllMocks();
-
-    const module = await Test.createTestingModule({
-      imports: [CategoriesModule],
-    })
-      .overrideProvider(PrismaService)
-      .useValue(prismaMock)
-      .compile();
-
-    app = module.createNestApplication();
-    configureApp(app);
-    await app.init();
+    app = await createTestApp(CategoriesModule, prismaMock);
   });
 
   afterEach(async () => {
@@ -68,19 +56,15 @@ describe('Categories API', () => {
     });
   });
 
-  it('POST /categories should reject an empty name', async () => {
+  it.each([
+    ['empty name', { name: '   ' }],
+    ['invalid name type', { name: 123 }],
+    ['name longer than 80 characters', { name: 'a'.repeat(81) }],
+    ['unexpected field', { name: 'Supermercado', admin: true }],
+  ])('POST /categories should reject %s', async (_case, body) => {
     await request(app.getHttpServer())
       .post('/categories')
-      .send({ name: '   ' })
-      .expect(400);
-
-    expect(prismaMock.category.create).not.toHaveBeenCalled();
-  });
-
-  it('POST /categories should reject invalid types', async () => {
-    await request(app.getHttpServer())
-      .post('/categories')
-      .send({ name: 123 })
+      .send(body)
       .expect(400);
 
     expect(prismaMock.category.create).not.toHaveBeenCalled();
@@ -98,23 +82,5 @@ describe('Categories API', () => {
       .post('/categories')
       .send({ name: 'supermercado' })
       .expect(409);
-  });
-
-  it('POST /categories should reject unexpected fields', async () => {
-    await request(app.getHttpServer())
-      .post('/categories')
-      .send({ name: 'Supermercado', admin: true })
-      .expect(400);
-
-    expect(prismaMock.category.create).not.toHaveBeenCalled();
-  });
-
-  it('POST /categories should reject names longer than 80 characters', async () => {
-    await request(app.getHttpServer())
-      .post('/categories')
-      .send({ name: 'a'.repeat(81) })
-      .expect(400);
-
-    expect(prismaMock.category.create).not.toHaveBeenCalled();
   });
 });

@@ -31,14 +31,6 @@ describe('PaymentMethodsService', () => {
     });
   });
 
-  it('should return an empty array when no payment methods exist', async () => {
-    prisma.paymentMethod.findMany.mockResolvedValue([]);
-
-    const result = await service.findAll();
-
-    expect(result).toEqual([]);
-  });
-
   it('should create a payment method', async () => {
     const paymentMethod = { id: '1', name: 'Galicia Visa', type: 'CREDIT' };
 

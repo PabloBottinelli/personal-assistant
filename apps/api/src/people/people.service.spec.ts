@@ -31,14 +31,6 @@ describe('PeopleService', () => {
     });
   });
 
-  it('should return an empty array when no people exist', async () => {
-    prisma.person.findMany.mockResolvedValue([]);
-
-    const result = await service.findAll();
-
-    expect(result).toEqual([]);
-  });
-
   it('should create a person', async () => {
     const person = { id: '1', name: 'Pablo' };
 

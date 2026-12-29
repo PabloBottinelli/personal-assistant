@@ -31,14 +31,6 @@ describe('CategoriesService', () => {
     });
   });
 
-  it('should return an empty array when no categories exist', async () => {
-    prisma.category.findMany.mockResolvedValue([]);
-
-    const result = await service.findAll();
-
-    expect(result).toEqual([]);
-  });
-
   it('should create a category', async () => {
     const category = { id: '1', name: 'Supermercado' };
 

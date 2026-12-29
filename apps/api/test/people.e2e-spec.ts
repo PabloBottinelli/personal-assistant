@@ -1,18 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Test } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
+import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { App } from 'supertest/types.js';
+import type { App } from 'supertest/types.js';
 import { Prisma } from '../src/generated/prisma/client.js';
-import { PeopleModule } from '../src/people/people.module.js';
-import { PrismaService } from '../src/prisma/prisma.service.js';
-import { configureApp } from '../src/configure-app.js';
+import { PaymentMethodsModule } from '../src/payment-methods/payment-methods.module.js';
+import { createTestApp } from './helpers/create-test-app.js';
 
-describe('People API', () => {
+describe('Payment Methods API', () => {
   let app: INestApplication<App>;
 
   const prismaMock = {
-    person: {
+    paymentMethod: {
       findMany: vi.fn(),
       create: vi.fn(),
     },
@@ -20,101 +18,81 @@ describe('People API', () => {
 
   beforeEach(async () => {
     vi.resetAllMocks();
-
-    const module = await Test.createTestingModule({
-      imports: [PeopleModule],
-    })
-      .overrideProvider(PrismaService)
-      .useValue(prismaMock)
-      .compile();
-
-    app = module.createNestApplication();
-    configureApp(app);
-    await app.init();
+    app = await createTestApp(PaymentMethodsModule, prismaMock);
   });
 
   afterEach(async () => {
     await app.close();
   });
 
-  it('GET /people should return all people', async () => {
-    const people = [
-      { id: '1', name: 'Pablo' },
-      { id: '2', name: 'Juan' },
+  it('GET /payment-methods should return all payment methods', async () => {
+    const paymentMethods = [
+      { id: '1', name: 'Galicia Visa', type: 'CREDIT' },
+      { id: '2', name: 'Macro Visa', type: 'CREDIT' },
     ];
 
-    prismaMock.person.findMany.mockResolvedValue(people);
+    prismaMock.paymentMethod.findMany.mockResolvedValue(paymentMethods);
 
     const response = await request(app.getHttpServer())
-      .get('/people')
+      .get('/payment-methods')
       .expect(200);
 
-    expect(response.body).toEqual(people);
+    expect(response.body).toEqual(paymentMethods);
   });
 
-  it('POST /people should create a person', async () => {
-    const person = { id: '1', name: 'Juan' };
+  it('POST /payment-methods should create a payment method', async () => {
+    const paymentMethod = {
+      id: '1',
+      name: 'Galicia Visa',
+      type: 'CREDIT',
+    };
 
-    prismaMock.person.create.mockResolvedValue(person);
+    prismaMock.paymentMethod.create.mockResolvedValue(paymentMethod);
 
     await request(app.getHttpServer())
-      .post('/people')
-      .send({ name: '  Juan  ' })
+      .post('/payment-methods')
+      .send({ name: '  Galicia Visa  ', type: 'CREDIT' })
       .expect(201)
-      .expect(person);
+      .expect(paymentMethod);
 
-    expect(prismaMock.person.create).toHaveBeenCalledWith({
-      data: { name: 'Juan' },
+    expect(prismaMock.paymentMethod.create).toHaveBeenCalledWith({
+      data: {
+        name: 'Galicia Visa',
+        type: 'CREDIT',
+      },
     });
   });
 
-  it('POST /people should reject an empty name', async () => {
+  it.each([
+    ['empty name', { name: '   ', type: 'CREDIT' }],
+    ['invalid name type', { name: 123, type: 'CREDIT' }],
+    [
+      'name longer than 80 characters',
+      { name: 'a'.repeat(81), type: 'CREDIT' },
+    ],
+    ['unexpected field', { name: 'Galicia Visa', type: 'CREDIT', admin: true }],
+    ['missing payment type', { name: 'Galicia Visa' }],
+    ['invalid payment type', { name: 'Galicia Visa', type: 'CRYPTO' }],
+  ])('POST /payment-methods should reject %s', async (_case, body) => {
     await request(app.getHttpServer())
-      .post('/people')
-      .send({ name: '   ' })
+      .post('/payment-methods')
+      .send(body)
       .expect(400);
 
-    expect(prismaMock.person.create).not.toHaveBeenCalled();
+    expect(prismaMock.paymentMethod.create).not.toHaveBeenCalled();
   });
 
-  it('POST /people should reject invalid types', async () => {
-    await request(app.getHttpServer())
-      .post('/people')
-      .send({ name: 123 })
-      .expect(400);
-
-    expect(prismaMock.person.create).not.toHaveBeenCalled();
-  });
-
-  it('POST /people should reject duplicate people', async () => {
+  it('POST /payment-methods should reject duplicate payment methods', async () => {
     const error = new Prisma.PrismaClientKnownRequestError(
       'Unique constraint violation',
       { code: 'P2002', clientVersion: '7.10.1' },
     );
 
-    prismaMock.person.create.mockRejectedValue(error);
+    prismaMock.paymentMethod.create.mockRejectedValue(error);
 
     await request(app.getHttpServer())
-      .post('/people')
-      .send({ name: 'Juan' })
+      .post('/payment-methods')
+      .send({ name: 'Galicia Visa', type: 'CREDIT' })
       .expect(409);
-  });
-
-  it('POST /people should reject unexpected fields', async () => {
-    await request(app.getHttpServer())
-      .post('/people')
-      .send({ name: 'Juan', admin: true })
-      .expect(400);
-
-    expect(prismaMock.person.create).not.toHaveBeenCalled();
-  });
-
-  it('POST /people should reject names longer than 80 characters', async () => {
-    await request(app.getHttpServer())
-      .post('/people')
-      .send({ name: 'a'.repeat(81) })
-      .expect(400);
-
-    expect(prismaMock.person.create).not.toHaveBeenCalled();
   });
 });

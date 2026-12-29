@@ -1,12 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { Prisma } from '../src/generated/prisma/client.js';
 import { PaymentMethodsModule } from '../src/payment-methods/payment-methods.module.js';
-import { PrismaService } from '../src/prisma/prisma.service.js';
-import { configureApp } from '../src/configure-app.js';
+import { createTestApp } from './helpers/create-test-app.js';
 
 describe('Payment Methods API', () => {
   let app: INestApplication<App>;
@@ -21,16 +19,7 @@ describe('Payment Methods API', () => {
   beforeEach(async () => {
     vi.resetAllMocks();
 
-    const module = await Test.createTestingModule({
-      imports: [PaymentMethodsModule],
-    })
-      .overrideProvider(PrismaService)
-      .useValue(prismaMock)
-      .compile();
-
-    app = module.createNestApplication();
-    configureApp(app);
-    await app.init();
+    app = await createTestApp(PaymentMethodsModule, prismaMock);
   });
 
   afterEach(async () => {
