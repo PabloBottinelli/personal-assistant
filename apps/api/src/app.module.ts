@@ -7,7 +7,12 @@ import { PeopleModule } from './people/people.module.js';
 import { PaymentMethodsModule } from './payment-methods/payment-methods.module.js';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true }), CategoriesModule, PeopleModule, PaymentMethodsModule],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    CategoriesModule,
+    PeopleModule,
+    PaymentMethodsModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

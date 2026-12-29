@@ -6,6 +6,6 @@ import { PeopleService } from './people.service.js';
 @Module({
   imports: [PrismaModule],
   controllers: [PeopleController],
-  providers: [PeopleService]
+  providers: [PeopleService],
 })
 export class PeopleModule {}

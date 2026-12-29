@@ -6,6 +6,6 @@ import { PaymentMethodsService } from './payment-methods.service.js';
 @Module({
   imports: [PrismaModule],
   controllers: [PaymentMethodsController],
-  providers: [PaymentMethodsService]
+  providers: [PaymentMethodsService],
 })
-export class PaymentMethodsModule { }
+export class PaymentMethodsModule {}

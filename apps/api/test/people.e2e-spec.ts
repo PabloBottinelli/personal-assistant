@@ -14,15 +14,15 @@ describe('People API', () => {
   const prismaMock = {
     person: {
       findMany: vi.fn(),
-      create: vi.fn()
-    }
+      create: vi.fn(),
+    },
   };
 
   beforeEach(async () => {
     vi.resetAllMocks();
 
     const module = await Test.createTestingModule({
-      imports: [PeopleModule]
+      imports: [PeopleModule],
     })
       .overrideProvider(PrismaService)
       .useValue(prismaMock)
@@ -40,7 +40,7 @@ describe('People API', () => {
   it('GET /people should return all people', async () => {
     const people = [
       { id: '1', name: 'Pablo' },
-      { id: '2', name: 'Juan' }
+      { id: '2', name: 'Juan' },
     ];
 
     prismaMock.person.findMany.mockResolvedValue(people);
@@ -64,7 +64,7 @@ describe('People API', () => {
       .expect(person);
 
     expect(prismaMock.person.create).toHaveBeenCalledWith({
-      data: { name: 'Juan' }
+      data: { name: 'Juan' },
     });
   });
 
@@ -89,7 +89,7 @@ describe('People API', () => {
   it('POST /people should reject duplicate people', async () => {
     const error = new Prisma.PrismaClientKnownRequestError(
       'Unique constraint violation',
-      { code: 'P2002', clientVersion: '7.10.1' }
+      { code: 'P2002', clientVersion: '7.10.1' },
     );
 
     prismaMock.person.create.mockRejectedValue(error);

@@ -4,6 +4,6 @@ import { ExpensesService } from './expenses.service.js';
 
 @Module({
   controllers: [ExpensesController],
-  providers: [ExpensesService]
+  providers: [ExpensesService],
 })
 export class ExpensesModule {}

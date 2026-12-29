@@ -4,7 +4,7 @@ import { CreatePersonDto } from './dto/create-person.dto.js';
 
 @Controller('people')
 export class PeopleController {
-  constructor(private readonly peopleService: PeopleService) { }
+  constructor(private readonly peopleService: PeopleService) {}
 
   @Get()
   findAll() {

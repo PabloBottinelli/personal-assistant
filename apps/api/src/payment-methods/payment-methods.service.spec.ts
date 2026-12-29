@@ -7,8 +7,8 @@ describe('PaymentMethodsService', () => {
   const prisma = {
     paymentMethod: {
       findMany: vi.fn(),
-      create: vi.fn()
-    }
+      create: vi.fn(),
+    },
   };
 
   const service = new PaymentMethodsService(prisma as unknown as PrismaService);
@@ -18,7 +18,7 @@ describe('PaymentMethodsService', () => {
   it('should retrieve payment methods ordered by name', async () => {
     const paymentMethods = [
       { id: '1', name: 'Galicia Visa', type: 'CREDIT' },
-      { id: '2', name: 'Macro Amex', type: 'CREDIT' }
+      { id: '2', name: 'Macro Amex', type: 'CREDIT' },
     ];
 
     prisma.paymentMethod.findMany.mockResolvedValue(paymentMethods);
@@ -27,7 +27,7 @@ describe('PaymentMethodsService', () => {
 
     expect(result).toEqual(paymentMethods);
     expect(prisma.paymentMethod.findMany).toHaveBeenCalledWith({
-      orderBy: { name: 'asc' }
+      orderBy: { name: 'asc' },
     });
   });
 
@@ -44,24 +44,28 @@ describe('PaymentMethodsService', () => {
 
     prisma.paymentMethod.create.mockResolvedValue(paymentMethod);
 
-    const result = await service.create({ name: 'Galicia Visa', type: 'CREDIT' });
+    const result = await service.create({
+      name: 'Galicia Visa',
+      type: 'CREDIT',
+    });
 
     expect(result).toEqual(paymentMethod);
     expect(prisma.paymentMethod.create).toHaveBeenCalledWith({
-      data: { name: 'Galicia Visa', type: 'CREDIT' }
+      data: { name: 'Galicia Visa', type: 'CREDIT' },
     });
   });
 
   it('should reject duplicate payment methods', async () => {
     const error = new Prisma.PrismaClientKnownRequestError(
       'Unique constraint violation',
-      { code: 'P2002', clientVersion: '7.10.1' }
+      { code: 'P2002', clientVersion: '7.10.1' },
     );
 
     prisma.paymentMethod.create.mockRejectedValue(error);
 
-    await expect(service.create({ name: 'Galicia Visa', type: 'CREDIT' }))
-      .rejects.toThrow('El método de pago ya existe.');
+    await expect(
+      service.create({ name: 'Galicia Visa', type: 'CREDIT' }),
+    ).rejects.toThrow('El método de pago ya existe.');
   });
 
   it('should propagate unexpected database errors', async () => {
@@ -69,7 +73,8 @@ describe('PaymentMethodsService', () => {
 
     prisma.paymentMethod.create.mockRejectedValue(error);
 
-    await expect(service.create({ name: 'Galicia Visa', type: 'CREDIT' }))
-      .rejects.toBe(error);
+    await expect(
+      service.create({ name: 'Galicia Visa', type: 'CREDIT' }),
+    ).rejects.toBe(error);
   });
 });

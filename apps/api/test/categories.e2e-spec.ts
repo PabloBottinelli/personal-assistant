@@ -14,15 +14,15 @@ describe('Categories API', () => {
   const prismaMock = {
     category: {
       findMany: vi.fn(),
-      create: vi.fn()
-    }
+      create: vi.fn(),
+    },
   };
 
   beforeEach(async () => {
     vi.resetAllMocks();
 
     const module = await Test.createTestingModule({
-      imports: [CategoriesModule]
+      imports: [CategoriesModule],
     })
       .overrideProvider(PrismaService)
       .useValue(prismaMock)
@@ -40,7 +40,7 @@ describe('Categories API', () => {
   it('GET /categories should return all categories', async () => {
     const categories = [
       { id: '1', name: 'Alimentación' },
-      { id: '2', name: 'Transporte' }
+      { id: '2', name: 'Transporte' },
     ];
 
     prismaMock.category.findMany.mockResolvedValue(categories);
@@ -64,7 +64,7 @@ describe('Categories API', () => {
       .expect(category);
 
     expect(prismaMock.category.create).toHaveBeenCalledWith({
-      data: { name: 'Supermercado' }
+      data: { name: 'Supermercado' },
     });
   });
 
@@ -89,7 +89,7 @@ describe('Categories API', () => {
   it('POST /categories should reject duplicate categories', async () => {
     const error = new Prisma.PrismaClientKnownRequestError(
       'Unique constraint violation',
-      { code: 'P2002', clientVersion: '7.10.1' }
+      { code: 'P2002', clientVersion: '7.10.1' },
     );
 
     prismaMock.category.create.mockRejectedValue(error);

@@ -7,8 +7,8 @@ describe('PeopleService', () => {
   const prisma = {
     person: {
       findMany: vi.fn(),
-      create: vi.fn()
-    }
+      create: vi.fn(),
+    },
   };
 
   const service = new PeopleService(prisma as unknown as PrismaService);
@@ -18,7 +18,7 @@ describe('PeopleService', () => {
   it('should retrieve people ordered by name', async () => {
     const people = [
       { id: '1', name: 'Juan' },
-      { id: '2', name: 'Pablo' }
+      { id: '2', name: 'Pablo' },
     ];
 
     prisma.person.findMany.mockResolvedValue(people);
@@ -27,7 +27,7 @@ describe('PeopleService', () => {
 
     expect(result).toEqual(people);
     expect(prisma.person.findMany).toHaveBeenCalledWith({
-      orderBy: { name: 'asc' }
+      orderBy: { name: 'asc' },
     });
   });
 
@@ -48,20 +48,21 @@ describe('PeopleService', () => {
 
     expect(result).toEqual(person);
     expect(prisma.person.create).toHaveBeenCalledWith({
-      data: { name: 'Pablo' }
+      data: { name: 'Pablo' },
     });
   });
 
   it('should reject duplicate people', async () => {
     const error = new Prisma.PrismaClientKnownRequestError(
       'Unique constraint violation',
-      { code: 'P2002', clientVersion: '7.10.1' }
+      { code: 'P2002', clientVersion: '7.10.1' },
     );
 
     prisma.person.create.mockRejectedValue(error);
 
-    await expect(service.create({ name: 'Pablo' }))
-      .rejects.toThrow('La persona ya existe.');
+    await expect(service.create({ name: 'Pablo' })).rejects.toThrow(
+      'La persona ya existe.',
+    );
   });
 
   it('should propagate unexpected database errors', async () => {
@@ -69,7 +70,6 @@ describe('PeopleService', () => {
 
     prisma.person.create.mockRejectedValue(error);
 
-    await expect(service.create({ name: 'Juan' }))
-      .rejects.toBe(error);
+    await expect(service.create({ name: 'Juan' })).rejects.toBe(error);
   });
 });

@@ -6,6 +6,6 @@ import { CategoriesService } from './categories.service.js';
 @Module({
   imports: [PrismaModule],
   controllers: [CategoriesController],
-  providers: [CategoriesService]
+  providers: [CategoriesService],
 })
 export class CategoriesModule {}

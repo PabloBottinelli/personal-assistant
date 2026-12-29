@@ -4,7 +4,7 @@ import { CreateCategoryDto } from './dto/create-category.dto.js';
 
 @Controller('categories')
 export class CategoriesController {
-  constructor(private readonly categoriesService: CategoriesService) { }
+  constructor(private readonly categoriesService: CategoriesService) {}
 
   @Get()
   findAll() {

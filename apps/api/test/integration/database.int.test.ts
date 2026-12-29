@@ -10,11 +10,16 @@ import { PaymentMethodType } from '../../src/generated/prisma/enums.js';
 
 const databaseUrl = process.env['DATABASE_URL'];
 
-if (!databaseUrl || new URL(databaseUrl).pathname !== '/personal_assistant_test') {
+if (
+  !databaseUrl ||
+  new URL(databaseUrl).pathname !== '/personal_assistant_test'
+) {
   throw new Error('Integration tests require personal_assistant_test');
 }
 
-const prisma = new PrismaService(new ConfigService({ DATABASE_URL: databaseUrl }));
+const prisma = new PrismaService(
+  new ConfigService({ DATABASE_URL: databaseUrl }),
+);
 
 const peopleService = new PeopleService(prisma);
 const categoriesService = new CategoriesService(prisma);
@@ -29,7 +34,6 @@ afterAll(async () => {
 });
 
 describe('PostgreSQL integration', () => {
-
   it('should create and retrieve a person', async () => {
     const name = `Integration-${randomUUID()}`;
 
@@ -37,14 +41,14 @@ describe('PostgreSQL integration', () => {
 
     try {
       const stored = await prisma.person.findUnique({
-        where: { id: person.id }
+        where: { id: person.id },
       });
 
       expect(stored).not.toBeNull();
       expect(stored?.name).toBe(name);
     } finally {
       await prisma.person.delete({
-        where: { id: person.id }
+        where: { id: person.id },
       });
     }
   });
@@ -56,17 +60,17 @@ describe('PostgreSQL integration', () => {
 
     try {
       await expect(
-        peopleService.create({ name: name.toUpperCase() })
+        peopleService.create({ name: name.toUpperCase() }),
       ).rejects.toBeInstanceOf(ConflictException);
 
       const count = await prisma.person.count({
-        where: { name }
+        where: { name },
       });
 
       expect(count).toBe(1);
     } finally {
       await prisma.person.delete({
-        where: { id: person.id }
+        where: { id: person.id },
       });
     }
   });
@@ -78,17 +82,17 @@ describe('PostgreSQL integration', () => {
 
     try {
       await expect(
-        categoriesService.create({ name: name.toUpperCase() })
+        categoriesService.create({ name: name.toUpperCase() }),
       ).rejects.toBeInstanceOf(ConflictException);
 
       const count = await prisma.category.count({
-        where: { name }
+        where: { name },
       });
 
       expect(count).toBe(1);
     } finally {
       await prisma.category.delete({
-        where: { id: category.id }
+        where: { id: category.id },
       });
     }
   });
@@ -114,7 +118,7 @@ describe('PostgreSQL integration', () => {
         paymentMethodsService.create({
           name: name.toUpperCase(),
           type: PaymentMethodType.DEBIT,
-        })
+        }),
       ).rejects.toBeInstanceOf(ConflictException);
 
       const count = await prisma.paymentMethod.count({
@@ -128,5 +132,4 @@ describe('PostgreSQL integration', () => {
       });
     }
   });
-
 });
