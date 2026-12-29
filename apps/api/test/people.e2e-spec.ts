@@ -53,18 +53,18 @@ describe('People API', () => {
   });
 
   it('POST /people should create a person', async () => {
-    const person = { id: '1', name: 'Supermercado' };
+    const person = { id: '1', name: 'Juan' };
 
     prismaMock.person.create.mockResolvedValue(person);
 
     await request(app.getHttpServer())
       .post('/people')
-      .send({ name: '  Supermercado  ' })
+      .send({ name: '  Juan  ' })
       .expect(201)
       .expect(person);
 
     expect(prismaMock.person.create).toHaveBeenCalledWith({
-      data: { name: 'Supermercado' }
+      data: { name: 'Juan' }
     });
   });
 
@@ -96,7 +96,25 @@ describe('People API', () => {
 
     await request(app.getHttpServer())
       .post('/people')
-      .send({ name: 'supermercado' })
+      .send({ name: 'Juan' })
       .expect(409);
+  });
+
+  it('POST /people should reject unexpected fields', async () => {
+    await request(app.getHttpServer())
+      .post('/people')
+      .send({ name: 'Juan', admin: true })
+      .expect(400);
+
+    expect(prismaMock.person.create).not.toHaveBeenCalled();
+  });
+
+  it('POST /people should reject names longer than 80 characters', async () => {
+    await request(app.getHttpServer())
+      .post('/people')
+      .send({ name: 'a'.repeat(81) })
+      .expect(400);
+
+    expect(prismaMock.person.create).not.toHaveBeenCalled();
   });
 });

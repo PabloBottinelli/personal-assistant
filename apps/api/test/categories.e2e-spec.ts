@@ -99,4 +99,22 @@ describe('Categories API', () => {
       .send({ name: 'supermercado' })
       .expect(409);
   });
+
+  it('POST /categories should reject unexpected fields', async () => {
+    await request(app.getHttpServer())
+      .post('/categories')
+      .send({ name: 'Supermercado', admin: true })
+      .expect(400);
+
+    expect(prismaMock.category.create).not.toHaveBeenCalled();
+  });
+
+  it('POST /categories should reject names longer than 80 characters', async () => {
+    await request(app.getHttpServer())
+      .post('/categories')
+      .send({ name: 'a'.repeat(81) })
+      .expect(400);
+
+    expect(prismaMock.category.create).not.toHaveBeenCalled();
+  });
 });

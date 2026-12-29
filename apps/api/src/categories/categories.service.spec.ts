@@ -62,5 +62,14 @@ describe('CategoriesService', () => {
 
     await expect(service.create({ name: 'supermercado' }))
       .rejects.toThrow('La categoría ya existe.');
-  });   
+  });
+
+  it('should propagate unexpected database errors', async () => {
+    const error = new Error('Database unavailable');
+
+    prisma.category.create.mockRejectedValue(error);
+
+    await expect(service.create({ name: 'Supermercado' }))
+      .rejects.toBe(error);
+  });
 });

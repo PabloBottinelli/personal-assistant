@@ -62,5 +62,14 @@ describe('PeopleService', () => {
 
     await expect(service.create({ name: 'Pablo' }))
       .rejects.toThrow('La persona ya existe.');
-  });   
+  });
+
+  it('should propagate unexpected database errors', async () => {
+    const error = new Error('Database unavailable');
+
+    prisma.person.create.mockRejectedValue(error);
+
+    await expect(service.create({ name: 'Juan' }))
+      .rejects.toBe(error);
+  });
 });

@@ -22,6 +22,8 @@ export class PeopleService {
             if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
                 throw new ConflictException('La persona ya existe.');
             }
+
+            throw error;
         }
     }
 }
