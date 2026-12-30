@@ -16,12 +16,14 @@ model Category {
 }
 
 model Person {
-  id           String         @id @default(uuid())
-  name         String         @unique @db.Citext
-  isSelf       Boolean        @default(false)
-  createdAt    DateTime       @default(now())
-  paidExpenses Expense[]      @relation("ExpensePayer")
-  shares       ExpenseShare[]
+  id              String         @id @default(uuid())
+  name            String         @unique @db.Citext
+  isSelf          Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+  paidExpenses    Expense[]      @relation("ExpensePayer")
+  shares          ExpenseShare[]
+  debtsOwed       Debt[]         @relation("DebtDebtor")
+  debtsReceivable Debt[]         @relation("DebtCreditor")
 
   @@unique([isSelf], where: { isSelf: true })
 }
@@ -80,6 +82,7 @@ model Expense {
   detail          String?
   createdAt       DateTime       @default(now())
   shares          ExpenseShare[]
+  debts           Debt[]
 }
 
 model ExpenseShare {
@@ -91,4 +94,36 @@ model ExpenseShare {
   amount    Decimal @db.Decimal(14, 2)
 
   @@unique([expenseId, personId])
+}
+
+enum DebtStatus {
+  PENDING
+  PARTIALLY_PAID
+  PAID
+}
+
+model Debt {
+  id         String        @id @default(uuid())
+  expenseId  String
+  expense    Expense       @relation(fields: [expenseId], references: [id])
+  debtorId   String
+  debtor     Person        @relation("DebtDebtor", fields: [debtorId], references: [id])
+  creditorId String
+  creditor   Person        @relation("DebtCreditor", fields: [creditorId], references: [id])
+  amount     Decimal       @db.Decimal(14, 2)
+  currency   Currency
+  status     DebtStatus    @default(PENDING)
+  createdAt  DateTime      @default(now())
+  payments   DebtPayment[]
+
+  @@unique([expenseId, debtorId])
+}
+
+model DebtPayment {
+  id        String   @id @default(uuid())
+  debtId    String
+  debt      Debt     @relation(fields: [debtId], references: [id])
+  amount    Decimal  @db.Decimal(14, 2)
+  paidAt    DateTime @default(now())
+  createdAt DateTime @default(now())
 }
