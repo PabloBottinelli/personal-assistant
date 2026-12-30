@@ -4,7 +4,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white)
 
-# Asistente personal
+# Personal Assistant
 
 Este proyecto es la segunda versión de [Telegram Personal Assistant](https://github.com/PabloBottinelli/telegram-personal-assistant), un asistente personal que empecé usando desde Telegram. La primera versión me sirve para registrar gastos
 e ingresos, llevar deudas y tarjetas, consultar algunos resúmenes, guardar recordatorios y buscar promociones bancarias.

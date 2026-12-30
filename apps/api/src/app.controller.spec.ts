@@ -16,7 +16,7 @@ describe('AppController', () => {
 
   describe('root', () => {
     it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Telegram Personal Assistant API');
+      expect(appController.getHello()).toBe('Personal Assistant API');
     });
   });
 });

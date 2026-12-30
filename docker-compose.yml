@@ -1,4 +1,6 @@
 services:
+  name: personal-assistant
+
   db:
     image: postgres:17-alpine
     container_name: assistant-postgres
