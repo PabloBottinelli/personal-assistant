@@ -1,0 +1,94 @@
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Category {
+  id        String    @id @default(uuid())
+  name      String    @unique @db.Citext
+  createdAt DateTime  @default(now())
+  expenses  Expense[]
+}
+
+model Person {
+  id           String         @id @default(uuid())
+  name         String         @unique @db.Citext
+  isSelf       Boolean        @default(false)
+  createdAt    DateTime       @default(now())
+  paidExpenses Expense[]      @relation("ExpensePayer")
+  shares       ExpenseShare[]
+
+  @@unique([isSelf], where: { isSelf: true })
+}
+
+enum PaymentMethodType {
+  CASH
+  DEBIT
+  TRANSFER
+  CREDIT
+}
+
+model PaymentMethod {
+  id             String            @id @default(uuid())
+  name           String            @unique @db.Citext
+  type           PaymentMethodType
+  createdAt      DateTime          @default(now())
+  billingPeriods BillingPeriod[]
+  expenses       Expense[]
+}
+
+model BillingPeriod {
+  id              String        @id @default(uuid())
+  paymentMethodId String
+  paymentMethod   PaymentMethod @relation(fields: [paymentMethodId], references: [id])
+  closingDate     DateTime      @db.Date
+  dueDate         DateTime      @db.Date
+  createdAt       DateTime      @default(now())
+
+  @@unique([paymentMethodId, closingDate])
+}
+
+enum Currency {
+  ARS
+  USD
+}
+
+enum RefundStatus {
+  PENDING
+  RECEIVED
+}
+
+model Expense {
+  id              String         @id @default(uuid())
+  expenseDate     DateTime       @db.Date
+  amount          Decimal        @db.Decimal(14, 2)
+  currency        Currency
+  categoryId      String
+  category        Category       @relation(fields: [categoryId], references: [id])
+  paymentMethodId String
+  paymentMethod   PaymentMethod  @relation(fields: [paymentMethodId], references: [id])
+  discountAmount  Decimal        @default(0) @db.Decimal(14, 2)
+  refundAmount    Decimal        @default(0) @db.Decimal(14, 2)
+  refundStatus    RefundStatus?
+  paidById        String
+  paidBy          Person         @relation("ExpensePayer", fields: [paidById], references: [id])
+  detail          String?
+  createdAt       DateTime       @default(now())
+  shares          ExpenseShare[]
+}
+
+model ExpenseShare {
+  id        String  @id @default(uuid())
+  expenseId String
+  expense   Expense @relation(fields: [expenseId], references: [id])
+  personId  String
+  person    Person  @relation(fields: [personId], references: [id])
+  amount    Decimal @db.Decimal(14, 2)
+
+  @@unique([expenseId, personId])
+}
