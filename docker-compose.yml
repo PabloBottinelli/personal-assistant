@@ -1,5 +1,6 @@
+name: personal-assistant
+
 services:
-  name: personal-assistant
 
   db:
     image: postgres:17-alpine
